@@ -6,12 +6,25 @@ terraform {
   }
 }
 
+
 variable "stash_username" {
   type = string
 }
 
 variable "stash_password" {
   type = string
+}
+
+variable "new_stash_password" {
+  type      = string
+  default   = "t0ps3cr3t$123"
+  sensitive = true
+}
+
+variable "super_secret_data" {
+  type      = string
+  default   = "secret_data"
+  sensitive = true
 }
 
 provider "stash" {
@@ -29,14 +42,14 @@ data "stash_user" "self" {
 resource "stash_stash" "new_stash" {
   name        = "new_stash"
   description = "my description"
-  password    = "t0ps3cr3t$123"
+  password    = var.new_stash_password
 }
 
 resource "stash_secret" "test_secret" {
   depends_on = [stash_stash.new_stash]
   stash_id   = stash_stash.new_stash.id
   name       = "test-secret.1"
-  value      = "secret_data"
+  value      = var.super_secret_data
 }
 
 data "stash_secret" "test_secret" {
